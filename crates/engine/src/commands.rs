@@ -1645,6 +1645,8 @@ pub(crate) fn place_item(s: &mut Session, placement: ItemPlacement<'_>) -> Resul
         let rate = seq.settings.frame_rate;
         let frame = (seq.settings.width, seq.settings.height);
         let seq_par = seq.settings.par;
+        // a reel's own scaling (`fillFrame`) wins over the preference
+        let scaling = seq.settings.media_scaling.clone().unwrap_or_else(|| scaling.clone());
         let mut placements = Vec::new();
         let link = if has_v && has_a { Some(p.alloc_id()) } else { None };
         if let Some(vdest) = vdest.filter(|_| has_v) {
@@ -4426,6 +4428,7 @@ fn build() -> Vec<CommandSpec> {
     v.extend(crate::media_browser::commands());
     v.extend(crate::recent_projects::commands());
     v.extend(crate::paste_media::commands());
+    v.extend(crate::reels::commands());
     v.extend(crate::script_commands::commands());
     // Edit ▸ Label ▸ <colour>, Paste Attributes, subclips, Video / Audio Options, Replace With Clip…
     // and their menu order

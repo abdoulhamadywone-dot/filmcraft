@@ -389,6 +389,7 @@ fn handle_ui_set(app: &mut FilmcraftApp, ctx: &egui::Context, p: &Value) -> Resu
         let mode = match m.to_ascii_lowercase().as_str() {
             "home" => Mode::Home,
             "import" => Mode::Import,
+            "reels" => Mode::Reels,
             "export" => Mode::Export,
             _ => Mode::Edit,
         };

@@ -177,6 +177,8 @@ pub enum Mode {
     Home,
     /// The open project's media sources.
     Import,
+    /// One-click short-form and social formats (`panels::reels_mode`).
+    Reels,
     #[default]
     Edit,
     Export,

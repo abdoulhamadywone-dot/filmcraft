@@ -22,7 +22,7 @@ use crate::FilmcraftApp;
 use crate::state::Mode;
 
 /// The modes in tab order; a tab's key is its index here. Home is the house before them.
-const MODES: [Mode; 3] = [Mode::Import, Mode::Edit, Mode::Export];
+const MODES: [Mode; 4] = [Mode::Import, Mode::Reels, Mode::Edit, Mode::Export];
 
 /// The mode tabs' source: every mode, in order, keyed by its place in [`MODES`]. With no project open the tabs show,
 /// disabled: each page is an open project's.
@@ -55,6 +55,7 @@ fn mode_key(mode: Mode) -> &'static str {
     match mode {
         Mode::Home => "home",
         Mode::Import => "import",
+        Mode::Reels => "reels",
         Mode::Edit => "edit",
         Mode::Export => "export",
     }
@@ -127,6 +128,7 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, _cx: &mut BodyCx<'_>) {
                         let label = match mode {
                             Mode::Home => tl!("Home"),
                             Mode::Import => tl!("Import"),
+                            Mode::Reels => tl!("Reels"),
                             Mode::Edit => tl!("Edit"),
                             Mode::Export => tl!("Export"),
                         };
