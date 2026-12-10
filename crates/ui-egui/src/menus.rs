@@ -189,6 +189,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
     uic!("tool.verticalType", "Vertical Type Tool", [], None),
     uic!("mode.home", "Home", [], None),
     uic!("mode.import", "Import", [], None),
+    uic!("mode.reels", "Reels", [], None),
     uic!("mode.edit", "Edit", [], None),
     uic!("mode.export", "Export", ["File", "Export"], Some("Cmd+M")),
     uic!("help.discord", "Join the ArtCraft Discord…", ["Help"], None),
@@ -1165,6 +1166,10 @@ fn route_command(
         }
         "mode.import" => {
             app.ui.mode = Mode::Import;
+            return Ok(Value::Null);
+        }
+        "mode.reels" => {
+            app.ui.mode = Mode::Reels;
             return Ok(Value::Null);
         }
         "mode.edit" => {

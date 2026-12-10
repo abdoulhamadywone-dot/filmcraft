@@ -31,6 +31,12 @@ pub struct SequenceSettings {
     /// Auto Tone Map Media.
     #[serde(default = "default_color_pipeline")]
     pub color: filmcraft_color::ColorPipeline,
+    /// How media placed in this sequence is scaled, in place of Settings ▸ Media ▸ Default Media
+    /// Scaling (the same ids: `none`, `scaleToFrameSize`, `setToFrameSize`, `fillFrame`). A reel
+    /// (`reels.new`) sets `fillFrame`, so every clip edited in fills its vertical or square frame.
+    /// `None` (and files from before this setting) follow the preference.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub media_scaling: Option<String>,
 }
 
 fn default_color_pipeline() -> filmcraft_color::ColorPipeline {
@@ -54,6 +60,7 @@ impl Default for SequenceSettings {
             max_render_quality: false,
             working_space: "Rec. 709".into(),
             color: filmcraft_color::ColorPipeline::REC709,
+            media_scaling: None,
         }
     }
 }

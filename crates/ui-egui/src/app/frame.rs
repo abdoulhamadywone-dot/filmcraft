@@ -143,6 +143,7 @@ impl FilmcraftApp {
                         state::Mode::Edit => app.dock_area(ui, rect),
                         state::Mode::Home => panels::home::show(app, ui),
                         state::Mode::Import => panels::import_mode::show(app, ui),
+                        state::Mode::Reels => panels::reels_mode::show(app, ui),
                         state::Mode::Export => panels::export_mode::show(app, ui),
                     }
                 });

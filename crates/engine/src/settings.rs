@@ -114,19 +114,25 @@ pub fn map_output(left: &[f32], right: &[f32], out: &mut [f32], ch: usize, map: 
 /// Settings ▸ Media ▸ Default Media Scaling for a clip placed in a `frame`-sized sequence. `src`
 /// is the clip's size at its display aspect in sequence pixels
 /// ([`filmcraft_project::conformed_size`]): `scaleToFrameSize` turns on Scale to Frame Size
-/// (rasterised at frame size), `setToFrameSize` sets Motion ▸ Scale so the picture fits the frame.
+/// (rasterised at frame size), `setToFrameSize` sets Motion ▸ Scale so the picture fits the frame,
+/// and `fillFrame` sets it so the picture covers the frame, centred, cropping what overflows (a
+/// landscape shot in a vertical reel). Motion ▸ Scale stays an ordinary, editable parameter.
 pub fn apply_media_scaling(ti: &mut filmcraft_project::TrackItem, scaling: &str, frame: (u32, u32), src: (f64, f64)) {
     if !(src.0 >= 1e-9 && src.1 >= 1e-9 && src.0.is_finite() && src.1.is_finite()) {
         return;
     }
-    match scaling {
-        "scaleToFrameSize" => ti.scale_to_frame = true,
-        "setToFrameSize" => {
-            let fit = (frame.0 as f64 / src.0).min(frame.1 as f64 / src.1);
-            if let Some(m) = ti.effects.iter_mut().find(|e| e.effect == "motion") {
-                m.params.insert("scale".into(), filmcraft_project::Param::new(filmcraft_project::ParamValue::Float((fit * 1000.0).round() / 10.0)));
-            }
+    let (sx, sy) = (frame.0 as f64 / src.0, frame.1 as f64 / src.1);
+    let percent = match scaling {
+        "scaleToFrameSize" => {
+            ti.scale_to_frame = true;
+            return;
         }
-        _ => {}
+        "setToFrameSize" => (sx.min(sy) * 1000.0).round() / 10.0,
+        // rounded up, so the picture never leaves a sliver of the frame uncovered
+        "fillFrame" => (sx.max(sy) * 1000.0).ceil() / 10.0,
+        _ => return,
+    };
+    if let Some(m) = ti.effects.iter_mut().find(|e| e.effect == "motion") {
+        m.params.insert("scale".into(), filmcraft_project::Param::new(filmcraft_project::ParamValue::Float(percent)));
     }
 }

@@ -74,8 +74,60 @@ fn run_on_first(app: &mut FilmcraftApp, picked: &Picked, command: &str) {
     report(app, r);
 }
 
+/// The file types File ▸ Import offers.
+fn import_extensions() -> Vec<&'static str> {
+    filmcraft_media::VIDEO_EXTENSIONS
+        .iter()
+        .chain(filmcraft_media::AUDIO_EXTENSIONS)
+        .chain(filmcraft_media::STILL_EXTENSIONS)
+        .chain(&filmcraft_engine::interchange::EXTENSIONS)
+        .chain(&["srt", "vtt", "scc", "prfpset", "fcproj"])
+        .copied()
+        .collect()
+}
+
+/// The Reels page's answer: the reel `format` made with the picked files imported and placed in it, filling its frame.
+fn reel_picked(app: &mut FilmcraftApp, picked: &Picked, format: &str) {
+    let paths = picked_paths(picked);
+    if paths.is_empty() {
+        return;
+    }
+    let bin = app.import_bin().0;
+    match app.session.execute("reels.new", json!({"format": format, "paths": paths, "bin": bin})) {
+        Ok(v) => {
+            app.ui.mode = crate::state::Mode::Edit;
+            let errs: Vec<&str> = v["errors"].as_array().map(|a| a.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
+            app.ui.status = if errs.is_empty() {
+                tlf!("New reel: {n} clip(s) placed, filling the frame", n = v["items"].as_array().map_or(0, Vec::len))
+            } else {
+                errs.join("; ")
+            };
+        }
+        Err(e) => app.ui.status = e.to_string(),
+    }
+}
+
 impl FilmcraftApp {
     // ---------------------------------------------------------------- files
+
+    /// The Reels page: asks for media, then makes a reel of `format` with it (`reels.new`). Picked by reference (in a
+    /// browser), the reel is made empty and the files go through the window intake into the Project panel, where a drag
+    /// onto the reel's timeline fills the frame as well.
+    pub(crate) fn pick_reel_media(&mut self, format: &'static str) -> Result<Value, String> {
+        let exts = import_extensions();
+        let request = PickRequest::open_many("import").filter(tl!("Media"), &exts).filter(tl!("All files"), &["*"]);
+        self.pick_by_reference(
+            request,
+            move |app, picked| reel_picked(app, &picked, format),
+            move |app, handles| {
+                match app.session.execute("reels.new", json!({"format": format})) {
+                    Ok(_) => app.ui.mode = crate::state::Mode::Edit,
+                    Err(e) => app.ui.status = e.to_string(),
+                }
+                import_handles(app, handles, None);
+            },
+        )
+    }
 
     /// Where a save goes: the host's save panel answers `request`, except in a browser, which picks no
     /// save path (its file service saves through `Files::save`). There the file is written at once to
@@ -118,14 +170,7 @@ impl FilmcraftApp {
     pub fn file_dialog(&mut self, ctx: &egui::Context, id: &str, params: &Value) -> Result<Value, String> {
         match id {
             "file.import" => {
-                let exts: Vec<&str> = filmcraft_media::VIDEO_EXTENSIONS
-                    .iter()
-                    .chain(filmcraft_media::AUDIO_EXTENSIONS)
-                    .chain(filmcraft_media::STILL_EXTENSIONS)
-                    .chain(&filmcraft_engine::interchange::EXTENSIONS)
-                    .chain(&["srt", "vtt", "scc", "prfpset", "fcproj"])
-                    .copied()
-                    .collect();
+                let exts = import_extensions();
                 let bin = params.get("bin").cloned();
                 let handle_bin = bin.clone();
                 // a system without the FilmCraft type can still show projects for import

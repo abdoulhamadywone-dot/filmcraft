@@ -53,6 +53,7 @@ pub(crate) mod project_forms;
 pub(crate) mod project_settings;
 pub mod project_views;
 pub(crate) mod recovery;
+pub mod reels_mode;
 pub mod reference;
 pub mod remix;
 pub(crate) mod save_prompts;
