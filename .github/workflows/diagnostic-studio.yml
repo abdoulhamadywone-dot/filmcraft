@@ -1,0 +1,139 @@
+name: Diagnostic Studio installers
+
+# Builds the Diagnostic Studio installers for Windows, macOS and Linux and publishes them as a
+# GitHub Release of this repository. Run it from Actions ▸ "Diagnostic Studio installers" ▸
+# "Run workflow", or push a tag ds-v<version>. See packaging/diagnostic/README.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (empty: the workspace version in Cargo.toml plus the run number)"
+        type: string
+        default: ""
+  push:
+    # ds- keeps these tags apart from FilmCraft's own v<version> tags, which a fork carries too
+    tags: ["ds-v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: diagnostic-studio-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          INPUT: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          if [ -n "$INPUT" ]; then v="$INPUT"
+          elif [ "$REF_TYPE" = "tag" ]; then v="${REF_NAME#ds-v}"
+          else v="$(awk '/^\[/{p=($0=="[workspace.package]");next} p&&$1=="version"{gsub(/[" ]/,"",$3);print $3;exit}' Cargo.toml)-ds.$GITHUB_RUN_NUMBER"
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Diagnostic Studio $v"
+
+  linux:
+    needs: version
+    # Ubuntu 22.04: glibc 2.35, the floor the .deb declares
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: sudo apt-get update && sudo apt-get install -y pkg-config libasound2-dev libxkbcommon-dev libwayland-dev libudev-dev
+      - run: cargo build --release --locked -p filmcraft
+        env:
+          FILMCRAFT_VERSION: ${{ needs.version.outputs.version }}
+      - run: packaging/diagnostic/linux.sh "${{ needs.version.outputs.version }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal; rustup default stable
+      - run: cargo build --release --locked -p filmcraft
+        env:
+          FILMCRAFT_VERSION: ${{ needs.version.outputs.version }}
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          & $iscc "/DVersion=${{ needs.version.outputs.version }}" "/DRoot=$PWD" "/DBin=$PWD\target\release" "/DOut=$PWD\dist" packaging\diagnostic\windows.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+
+  macos:
+    needs: version
+    runs-on: macos-14
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin && rustup default stable
+      - run: |
+          cargo build --release --locked -p filmcraft --target aarch64-apple-darwin
+          cargo build --release --locked -p filmcraft --target x86_64-apple-darwin
+        env:
+          FILMCRAFT_VERSION: ${{ needs.version.outputs.version }}
+      - run: packaging/diagnostic/macos.sh "${{ needs.version.outputs.version }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*
+
+  release:
+    needs: [version, linux, windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          SHA: ${{ github.sha }}
+        run: |
+          ls -la dist
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          cat > notes.md <<NOTES
+          **Diagnostic Studio $VERSION**, par Diagnostic Production. Conception : Abdoulhamady Wone.
+
+          | Système | Fichier |
+          |---|---|
+          | Windows | \`DiagnosticStudio-$VERSION-windows-x64-setup.exe\` |
+          | Mac (Apple et Intel) | \`DiagnosticStudio-$VERSION-macos-universal.dmg\` |
+          | Linux | \`diagnostic-studio_${VERSION}_amd64.deb\` ou \`.tar.gz\` |
+
+          Windows : si SmartScreen s'affiche, cliquez « Informations complémentaires » puis « Exécuter quand même ».
+          Mac : au premier lancement, clic droit sur l'app ▸ Ouvrir.
+
+          Basé sur FilmCraft (MIT OR Apache-2.0). S'installe à côté de FilmCraft sans le modifier.
+          NOTES
+          gh release create "ds-v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$SHA" \
+            --title "Diagnostic Studio $VERSION" --notes-file notes.md

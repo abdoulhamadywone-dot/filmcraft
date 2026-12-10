@@ -87,30 +87,31 @@ pub(crate) fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) -> bool {
     open && out.closed.is_none()
 }
 
-/// The ArtCraft wordmark, black on a light interface and white on a dark one: the one source of
-/// it, for the About dialog and the Import screen.
+/// The Diagnostic Production wordmark, dark on a light interface and white on a dark one: the one
+/// source of it, for the About dialog, the Home footer and the startup screen.
 pub(crate) fn wordmark() -> AboutImage {
-    AboutImage::svg("ArtCraft", include_bytes!("../../../../docs/brand/artcraft-logo.svg"))
-        .dark(include_bytes!("../../../../docs/brand/artcraft-logo-white.svg"))
+    AboutImage::svg(crate::brand::STUDIO, include_bytes!("../../../../assets/brand/diagnostic-production.svg"))
+        .dark(include_bytes!("../../../../assets/brand/diagnostic-production-white.svg"))
 }
 
-/// The name, version and links the dialog shows: the ArtCraft Discord first and accented, then
-/// the websites and the source links, then the licence line.
+/// The name, version and links the dialog shows: who made it, then the source links, then the
+/// licence line and the credit to FilmCraft, which it is built on.
 pub(crate) fn info() -> AboutInfo {
-    let globe = || IconId::new("globe");
     let code = || IconId::new("code");
     AboutInfo::new(
         crate::os_window::name(),
-        tl!("A clean-room, pure-Rust non-linear video editor. Part of the ArtCraft family.").to_owned(),
+        tlf!(
+            "Video editor by {studio}. Conception: {designer}. {based}.",
+            studio = crate::brand::STUDIO,
+            designer = crate::brand::DESIGNER,
+            based = crate::brand::BASED_ON
+        ),
         crate::os_window::display_version(),
     )
     .mark(wordmark())
-    .community(AboutLink::new(tl!("Join the ArtCraft Discord").to_owned(), links::DISCORD).icon(IconId::new("chat")))
     .links([
-        AboutLink::new("getartcraft.com", links::WEBSITE).icon(globe()),
-        AboutLink::new(tl!("FilmCraft on getartcraft.com").to_owned(), links::APP_PAGE).icon(globe()),
-        AboutLink::new(tl!("Source code on GitHub").to_owned(), links::GITHUB).icon(code()),
-        AboutLink::new(tl!("Report an issue").to_owned(), links::ISSUES).icon(code()),
+        AboutLink::new(tl!("Source code on GitHub").to_owned(), crate::brand::REPOSITORY).icon(code()),
+        AboutLink::new(tl!("FilmCraft, the editor it is built on").to_owned(), links::GITHUB).icon(code()),
     ])
     .built_with(tl!("MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).").to_owned())
 }
