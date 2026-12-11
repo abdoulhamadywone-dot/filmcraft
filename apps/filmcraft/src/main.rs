@@ -634,7 +634,10 @@ fn app_creator(
             // A project opened at launch shows in the editor, whatever page the last session left.
             app.ui.mode = filmcraft_ui_egui::state::Mode::Edit;
         }
-        app.set_startup_update_check(session_notice.is_none());
+        app.set_startup_update_check(false);
+        filmcraft_ui_egui::splash::start(&cc.egui_ctx);
+        // Diagnostic Studio is built from its own repository: FilmCraft's updates are not its own.
+        app.disable_updates();
         if let Some(health) = session_notice {
             // Updated by ArtCraft Launcher, never by the stable updater.
             app.disable_updates();

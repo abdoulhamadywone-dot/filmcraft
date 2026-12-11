@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Diagnostic Studio.app. macos.sh substitutes @VERSION@ and @SHORT_VERSION@. -->
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>fr</string>
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>fr</string>
+    <string>en</string>
+  </array>
+  <key>CFBundleDisplayName</key>
+  <string>Diagnostic Studio</string>
+  <key>CFBundleName</key>
+  <string>Diagnostic Studio</string>
+  <key>CFBundleExecutable</key>
+  <string>Diagnostic Studio</string>
+  <key>CFBundleIdentifier</key>
+  <string>com.diagnosticproduction.studio</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>@SHORT_VERSION@</string>
+  <key>CFBundleVersion</key>
+  <string>@SHORT_VERSION@</string>
+  <key>CFBundleGetInfoString</key>
+  <string>Diagnostic Studio @VERSION@, Diagnostic Production</string>
+  <key>CFBundleIconFile</key>
+  <string>DiagnosticStudio</string>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.video</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>11.0</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSSupportsAutomaticGraphicsSwitching</key>
+  <true/>
+  <key>NSRequiresAquaSystemAppearance</key>
+  <false/>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Diagnostic Studio utilise le micro pour enregistrer une voix off sur la timeline.</string>
+  <key>NSHumanReadableCopyright</key>
+  <string>Diagnostic Production. Conception : Abdoulhamady Wone. Basé sur FilmCraft (MIT OR Apache-2.0).</string>
+  <!-- Opens FilmCraft projects as an alternate editor, leaving FilmCraft their owner. -->
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>FilmCraft Project</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>ai.storyteller.filmcraft.project</string>
+      </array>
+    </dict>
+  </array>
+  <key>UTImportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>ai.storyteller.filmcraft.project</string>
+      <key>UTTypeDescription</key>
+      <string>FilmCraft Project</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.data</string>
+        <string>public.json</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array><string>fcproj</string></array>
+      </dict>
+    </dict>
+  </array>
+</dict>
+</plist>

@@ -48,6 +48,8 @@ macro_rules! tlf {
 #[cfg(not(target_arch = "wasm32"))]
 pub mod agents;
 pub mod appearance;
+pub mod brand;
+pub mod splash;
 // Kept for readers not yet migrated: automation::Registry; remove when they migrate
 pub mod automation;
 pub mod control;

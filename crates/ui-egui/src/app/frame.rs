@@ -160,6 +160,7 @@ impl FilmcraftApp {
         // after the panels, so a Cancel pressed in this pass wins over a download finishing in it
         panels::speech_model::poll(self, &ctx);
         updates_ui::show(self, ui);
+        crate::splash::show(&ctx);
 
         if cancel_job && let Some(job) = &job {
             job.progress.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
