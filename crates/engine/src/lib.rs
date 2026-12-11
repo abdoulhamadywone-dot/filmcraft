@@ -57,6 +57,7 @@ pub mod reels;
 pub mod relink;
 pub mod remix;
 pub mod rolls;
+pub mod roto;
 pub mod scene_detect;
 pub mod scopes;
 pub mod script_commands;
@@ -1744,6 +1745,8 @@ mod prproj_import_tests;
 mod raw_settings_tests;
 #[cfg(test)]
 mod reels_tests;
+#[cfg(test)]
+mod roto_tests;
 #[cfg(test)]
 mod relink_tests;
 #[cfg(test)]

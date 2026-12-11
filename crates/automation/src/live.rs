@@ -32,9 +32,14 @@ pub use craft::control::agents::{LAUNCH_TIMEOUT, LaunchFn, mcp_flag};
 pub const LAUNCHER_APP_ID: &str = "filmcraft";
 /// The app's name in the lookup's messages and in its default agent folder,
 /// `Documents/ArtCraft/Agents/FilmCraft`.
-pub const APP_NAME: &str = "FilmCraft";
-/// The desktop app's file name beside the CLI (without `.exe`).
-const APP_EXE: &str = "filmcraft";
+pub const APP_NAME: &str = "Diagnostic Studio";
+/// The desktop app's file name beside the CLI (without `.exe`), as the Diagnostic Studio installers
+/// name it; [`DEV_EXE`] is the name cargo gives it.
+#[cfg(windows)]
+const APP_EXE: &str = "Diagnostic Studio";
+#[cfg(not(windows))]
+const APP_EXE: &str = "diagnostic-studio";
+const DEV_EXE: &str = "filmcraft";
 /// The preferences file in the data folder, where Settings ▸ AI Integrations is saved.
 const PREFS_FILE: &str = "preferences.json";
 
@@ -167,5 +172,5 @@ impl Live {
 /// How to start the desktop app that ships with the CLI at `cli` (detached, with no standard
 /// streams: the CLI's carry the MCP protocol, and the app must outlive the MCP client).
 pub fn launcher(cli: &Path) -> Option<LaunchFn> {
-    agents::launcher(cli, APP_EXE)
+    agents::launcher(cli, APP_EXE).or_else(|| agents::launcher(cli, DEV_EXE))
 }
