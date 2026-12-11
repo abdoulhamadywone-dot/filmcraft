@@ -1260,6 +1260,14 @@ fn import_paths(
             Value::Null
         }
     };
+    // Settings ▸ Media ▸ Make playback proxies for heavy media
+    let proxies = match crate::proxies::auto_proxy(s, &item_ids) {
+        Ok(v) => v,
+        Err(e) => {
+            errors.push(format!("proxies: {e}"));
+            Value::Null
+        }
+    };
     let mut out = if !ingest.is_null() {
         json!({"items": ids, "sequences": sequences, "documents": reports, "errors": errors, "ingest": ingest})
     } else if reports.is_empty() {
@@ -1267,6 +1275,9 @@ fn import_paths(
     } else {
         json!({"items": ids, "sequences": sequences, "documents": reports, "errors": errors})
     };
+    if !proxies.is_null() {
+        out["proxies"] = proxies;
+    }
     if !image_sequences.is_empty() {
         out["imageSequences"] = json!(image_sequences);
     }

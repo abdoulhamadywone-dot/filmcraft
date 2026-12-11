@@ -1992,3 +1992,36 @@ fn opening_a_project_reads_only_the_files_its_proxies_need_once_each() {
     reads_landed(&mut t);
     assert_eq!((files.reads(&a), files.reads(&b)), (1, 0), "{:?}", files.read.lock().unwrap());
 }
+
+/// Settings ▸ Media ▸ Make playback proxies for heavy media: importing a video larger than HD makes it a proxy and
+/// turns proxies on; an HD-or-smaller video is left as it is, and with the setting off nothing happens.
+#[test]
+fn importing_a_video_larger_than_hd_makes_it_a_playback_proxy() {
+    let root = tmp_dir("proxy-auto");
+    let big = root.join("big.mov");
+    let small = root.join("small.mov");
+    make_movie(&big, DemoScene::OceanSunset, 2560, 1440, 2);
+    make_movie(&small, DemoScene::OceanSunset, W, H, 2);
+    let mut s = Session::default();
+    assert!(!s.prefs.media.enable_proxies, "the premise: proxies start off");
+    let r = s.execute("file.import", json!({"paths": [small.to_string_lossy(), big.to_string_lossy()]})).unwrap();
+    let items: Vec<ItemId> = r["items"].as_array().unwrap().iter().map(|v| ItemId(v.as_u64().unwrap())).collect();
+    assert_eq!(r["proxies"]["items"], json!([items[1].0]), "only the heavy video is proxied: {r}");
+    assert!(s.prefs.media.enable_proxies, "playback reads the proxies");
+    let t0 = std::time::Instant::now();
+    while s.project.item(items[1]).unwrap().as_media().unwrap().proxy.is_none() && t0.elapsed() < std::time::Duration::from_secs(120) {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        s.poll_persistence();
+    }
+    assert!(s.project.item(items[1]).unwrap().as_media().unwrap().proxy.is_some(), "the proxy is attached when its job ends");
+    assert!(s.project.item(items[0]).unwrap().as_media().unwrap().proxy.is_none());
+
+    let mut off = Session::default();
+    let mut prefs = off.prefs.clone();
+    prefs.media.auto_proxy_heavy_media = false;
+    off.prefs = prefs;
+    let r = off.execute("file.import", json!({"paths": [big.to_string_lossy()]})).unwrap();
+    assert!(r.get("proxies").is_none(), "{r}");
+    assert!(!off.prefs.media.enable_proxies);
+    let _ = std::fs::remove_dir_all(&root);
+}
