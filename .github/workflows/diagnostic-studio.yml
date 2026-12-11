@@ -119,11 +119,10 @@ jobs:
 
   release:
     needs: [version, linux, windows, macos]
-    # Windows is required; macOS and Linux may be skipped with windows_only, but not failed
-    if: >-
-      ${{ !cancelled() && needs.windows.result == 'success'
-      && contains(fromJSON('["success","skipped"]'), needs.linux.result)
-      && contains(fromJSON('["success","skipped"]'), needs.macos.result) }}
+    # Windows is required. A macOS or Linux build that fails, or never gets a runner (GitHub's
+    # macOS runners are sometimes out of capacity), must not hold back the Windows installer:
+    # the release then ships without that file and the update offer still reaches Windows users.
+    if: ${{ always() && needs.version.result == 'success' && needs.windows.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
