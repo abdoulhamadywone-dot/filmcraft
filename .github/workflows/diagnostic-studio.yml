@@ -1,8 +1,10 @@
 name: Diagnostic Studio installers
 
 # Builds the Diagnostic Studio installers for Windows, macOS and Linux and publishes them as a
-# GitHub Release of this repository. Run it from Actions ▸ "Diagnostic Studio installers" ▸
-# "Run workflow", or push a tag ds-v<version>. See packaging/diagnostic/README.md.
+# GitHub Release of this repository. It runs by itself for every change merged into main, so each
+# change reaches the installed apps: they find the new release at their next start and offer to
+# update (crates/ui-egui/src/ds_update.rs). It can also be run from Actions ▸ "Diagnostic Studio
+# installers" ▸ "Run workflow", or by pushing a tag ds-v<version>. See packaging/diagnostic/README.md.
 
 on:
   workflow_dispatch:
@@ -16,8 +18,12 @@ on:
         type: boolean
         default: false
   push:
+    # every change merged into main becomes a release the apps update to
+    branches: [main]
     # ds- keeps these tags apart from FilmCraft's own v<version> tags, which a fork carries too
     tags: ["ds-v*"]
+    # a change to documents alone changes nothing in the app
+    paths-ignore: ["**.md", "docs/**", "plan/**"]
 
 permissions:
   contents: write
@@ -120,6 +126,10 @@ jobs:
       && contains(fromJSON('["success","skipped"]'), needs.macos.result) }}
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          path: src
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -140,8 +150,17 @@ jobs:
           if ls dist/*.deb >/dev/null 2>&1; then
             ROWS="$ROWS"$'\n'"| Linux | \`diagnostic-studio_${VERSION}_amd64.deb\` ou \`.tar.gz\` |"
           fi
+          # what changed since the previous release: the subjects of the commits in between
+          PREV="$(git -C src tag --list 'ds-v*' --sort=-creatordate | head -n1)"
+          if [ -n "$PREV" ]; then RANGE="$PREV..$SHA"; else RANGE="$SHA"; fi
+          CHANGES="$(git -C src log --no-merges --format='- %s' "$RANGE" | sed 's/ (#[0-9]*)$//' | head -n 40)"
           cat > notes.md <<NOTES
           **Diagnostic Studio $VERSION**, par Diagnostic Production. Conception : Abdoulhamady Wone.
+
+          ### Nouveautés
+          ${CHANGES:-- Corrections et améliorations.}
+
+          Déjà installé ? Diagnostic Studio propose cette mise à jour au démarrage : « Mettre à jour maintenant ».
 
           | Système | Fichier |
           |---|---|
