@@ -19,7 +19,14 @@ use crate::FilmcraftApp;
 /// How long one loop of a tile's preview lasts, in seconds.
 const LOOP_SECONDS: f64 = 2.4;
 /// The still phase a tile shows while the pointer is away from the panel: mid-move, so each tile reads at a glance.
-const STILL_PHASE: f64 = 0.22;
+fn still_phase(category: Category) -> f64 {
+    match category {
+        Category::In => 0.2,
+        Category::Out => 0.55,
+        Category::Emphasis => 0.12,
+        Category::Transition => 0.3,
+    }
+}
 
 fn category(app: &FilmcraftApp) -> Category {
     Category::ALL.into_iter().find(|c| c.id() == app.ui.animations_category).unwrap_or(Category::In)
@@ -32,7 +39,7 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
     let current = category(app);
     // previews move only while the pointer is over the panel, so an idle panel costs nothing
     let live = ui.rect_contains_pointer(rect);
-    let phase = if live { (ui.input(|i| i.time) / LOOP_SECONDS).rem_euclid(1.0) } else { STILL_PHASE };
+    let phase = if live { (ui.input(|i| i.time) / LOOP_SECONDS).rem_euclid(1.0) } else { still_phase(current) };
     if live {
         ui.ctx().request_repaint_after(std::time::Duration::from_millis(33));
     }
@@ -46,7 +53,8 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
             if let Some(id) = picked.value() {
                 app.ui.animations_category = id.clone();
             }
-            let length = NumberField::new(tl!("Length"), Bind::given(app.ui.animations_seconds))
+            Text::new(tl!("Length (seconds)")).shade(Shade::Muted).show(ui);
+            let length = NumberField::new(tl!("Length (seconds)"), Bind::given(app.ui.animations_seconds))
                 .range(0.1..=10.0)
                 .scrub_step(0.05)
                 .fixed_decimals(2)
