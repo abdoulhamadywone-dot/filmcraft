@@ -636,8 +636,8 @@ fn app_creator(
         }
         app.set_startup_update_check(false);
         filmcraft_ui_egui::splash::start(&cc.egui_ctx);
-        // Diagnostic Studio is built from its own repository: FilmCraft's updates are not its own.
-        app.disable_updates();
+        // Diagnostic Studio updates from its own repository's releases, not FilmCraft's.
+        app.enable_ds_updates(version_text());
         if let Some(health) = session_notice {
             // Updated by ArtCraft Launcher, never by the stable updater.
             app.disable_updates();

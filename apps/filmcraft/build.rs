@@ -56,7 +56,14 @@ fn main() {
         println!("cargo:rustc-env=FILMCRAFT_BUILT_COMMIT={sha}");
         version
     } else {
-        std::env::var("CARGO_PKG_VERSION").unwrap_or_default()
+        // Diagnostic Studio's release builds carry their release version (`0.21.1-ds.12`), which the in-app
+        // updater compares with the newest release; a local build reports the workspace version.
+        match std::env::var("FILMCRAFT_VERSION") {
+            Ok(version) if !version.trim().is_empty() && version.len() <= 64 && version.bytes().all(|b| b.is_ascii_alphanumeric() || b".-+".contains(&b)) => {
+                version
+            }
+            _ => std::env::var("CARGO_PKG_VERSION").unwrap_or_default(),
+        }
     };
     println!("cargo:rustc-env=FILMCRAFT_BUILT_VERSION={built_version}");
 
