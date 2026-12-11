@@ -11,6 +11,7 @@
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable))]
 
 pub mod aaf_omf;
+pub mod animations;
 pub mod autosave;
 pub mod captions;
 pub mod clip_ops;
@@ -1655,6 +1656,8 @@ const MAX_SUBCLIP_CHAIN: usize = 16;
 mod aaf_omf_tests;
 #[cfg(test)]
 mod animated_image_tests;
+#[cfg(test)]
+mod animations_tests;
 #[cfg(test)]
 mod audio_effects_tests;
 #[cfg(test)]

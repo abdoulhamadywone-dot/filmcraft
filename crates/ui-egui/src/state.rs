@@ -595,6 +595,12 @@ pub struct UiState {
     /// Effects panel: the Color Grading Presets folder shown as a thumbnail grid (wide panel).
     #[serde(default)]
     pub lumetri_grid_folder: Option<String>,
+    /// Animations panel: the family shown ("in", "out", "emphasis", "transition").
+    #[serde(default)]
+    pub animations_category: String,
+    /// Animations panel: the length to apply, in seconds; `None` keeps each animation's own.
+    #[serde(default)]
+    pub animations_seconds: Option<f64>,
     /// Collapsed effect sections in Effect Controls ("clip:index").
     pub collapsed_fx: Vec<String>,
     /// Essential Sound's preset picker (view, zoom, toggled groups, filter); session state, not saved.
@@ -844,6 +850,8 @@ impl Default for UiState {
             effects_search: String::new(),
             expanded_fx: vec!["Video Transitions".into(), "Video Transitions/Dissolve".into()],
             lumetri_grid_folder: None,
+            animations_category: String::new(),
+            animations_seconds: None,
             collapsed_fx: vec![],
             essential_sound_presets: Default::default(),
             effect_controls_split: 0.0,
