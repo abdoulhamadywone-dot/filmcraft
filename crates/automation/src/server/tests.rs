@@ -571,7 +571,7 @@ async fn live_with_the_app_closed_follows_the_saved_choice() {
 
     save_agent_settings(dir.path(), json!({"whenAppClosed": "error"}));
     let err = live(dir.path(), |_| true).run("command.list", json!({})).await.unwrap_err().to_string();
-    assert!(err.contains("FilmCraft"), "{err}");
+    assert!(err.contains(crate::live::APP_NAME), "{err}");
 
     save_agent_settings(dir.path(), json!({"whenAppClosed": "headless"}));
     assert!(live(dir.path(), |_| true).run("command.list", json!({})).await.unwrap().is_array());

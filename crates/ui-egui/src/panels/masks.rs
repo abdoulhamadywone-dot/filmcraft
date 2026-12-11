@@ -436,6 +436,9 @@ pub(crate) fn mask_cell(app: &mut FilmcraftApp, ui: &mut egui::Ui, clip: ClipId,
                         start_pen(app, clip, idx);
                     }
                 }
+                if effect.effect == "opacity" {
+                    ai_mask_buttons(app, ui, clip, &base);
+                }
             });
         }
         RowContent::MaskGroup { mask, .. } => {
@@ -562,5 +565,50 @@ pub fn path_value(app: &mut FilmcraftApp, ui: &mut egui::Ui, clip: ClipId, effec
         Text::new(format!("{d}/{n}")).shade(Shade::Muted).show(ui);
         // the job's counters change off the UI thread; nothing else wakes the frame to show them
         ui.ctx().request_repaint();
+    }
+}
+
+/// The AI subject mask buttons of the Opacity effect's mask tools: one outlines the subject (the selected mask's
+/// centre, else the frame's) across the whole clip, the other keeps the subject and cuts the background away. The
+/// first use downloads the model, as the tooltip says.
+fn ai_mask_buttons(app: &mut FilmcraftApp, ui: &mut egui::Ui, clip: ClipId, base: &str) {
+    use craft::behavior::IconId;
+    use craft::ui::buttons::{Button, IconButton};
+    use craft::ui::contract::{Props as _, Show as _};
+
+    let installed = app.session.execute("roto.status", json!({})).ok().is_some_and(|s| s["installed"] == true);
+    let subject_tip = if installed {
+        tl!("AI subject mask: outlines the subject at the selected mask, or at the centre, on every frame of the clip.")
+    } else {
+        tl!(
+            "AI subject mask: outlines the subject at the selected mask, or at the centre, on every frame of the clip. The first use downloads the AI model (41 MB, MobileSAM, Apache-2.0)."
+        )
+    };
+    let mut run = None;
+    if IconButton::new(IconId::new("sparkle_filled"))
+        .label(tl!("AI subject mask").to_string())
+        .tooltip(subject_tip)
+        .automation_key(format!("{base}.mask.aiSubject"))
+        .show(ui)
+        .clicks
+        > 0
+    {
+        run = Some("roto.subjectMask");
+    }
+    let background_tip = if installed {
+        tl!("Remove background: keeps the subject at the centre of the frame and makes the rest transparent.")
+    } else {
+        tl!(
+            "Remove background: keeps the subject at the centre of the frame and makes the rest transparent. The first use downloads the AI model (41 MB, MobileSAM, Apache-2.0)."
+        )
+    };
+    if Button::new(tl!("Remove background")).tooltip(background_tip).automation_key(format!("{base}.mask.removeBackground")).show(ui).clicked() {
+        run = Some("roto.removeBackground");
+    }
+    if let Some(cmd) = run {
+        app.ui.status = match app.session.execute(cmd, json!({"clip": clip.0, "download": true})) {
+            Ok(r) => format!("{} ({} {})", tl!("AI mask started"), r["frames"], tl!("frames")),
+            Err(err) => err.to_string(),
+        };
     }
 }

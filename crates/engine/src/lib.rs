@@ -57,6 +57,7 @@ pub mod reels;
 pub mod relink;
 pub mod remix;
 pub mod rolls;
+pub mod roto;
 pub mod scene_detect;
 pub mod scopes;
 pub mod script_commands;
@@ -1754,6 +1755,8 @@ mod ripple_delete_tests;
 mod ripple_head_tests;
 #[cfg(test)]
 mod roll_linked_tests;
+#[cfg(test)]
+mod roto_tests;
 #[cfg(test)]
 mod scopes_tests;
 #[cfg(test)]

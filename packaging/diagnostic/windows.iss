@@ -42,6 +42,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#Bin}\filmcraft.exe"; DestDir: "{app}"; DestName: "Diagnostic Studio.exe"; Flags: ignoreversion
+; the command line and MCP server for AI assistants (`diagnostic-studio-cli mcp`)
+Source: "{#Bin}\filmcraft-cli.exe"; DestDir: "{app}"; DestName: "diagnostic-studio-cli.exe"; Flags: ignoreversion
+Source: "{#Root}\packaging\diagnostic\MCP.md"; DestDir: "{app}"; DestName: "Connecter une IA (MCP).txt"; Flags: ignoreversion
 Source: "{#Root}\NOTICE"; DestDir: "{app}"; DestName: "NOTICE.txt"; Flags: ignoreversion
 Source: "{#Root}\LICENSE-MIT"; DestDir: "{app}"; DestName: "LICENSE-MIT.txt"; Flags: ignoreversion
 Source: "{#Root}\LICENSE-APACHE"; DestDir: "{app}"; DestName: "LICENSE-APACHE.txt"; Flags: ignoreversion

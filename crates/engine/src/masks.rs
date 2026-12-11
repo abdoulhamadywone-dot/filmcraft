@@ -129,7 +129,7 @@ pub fn path_to_json(p: &MaskPath) -> Value {
 }
 
 /// Resolve the target clip (and its source size in pixels).
-fn target_clip(s: &Session, p: &Value) -> Result<ClipId> {
+pub(crate) fn target_clip(s: &Session, p: &Value) -> Result<ClipId> {
     if let Some(c) = clip_p(p, "clip") {
         return Ok(c);
     }
@@ -145,7 +145,7 @@ fn target_clip(s: &Session, p: &Value) -> Result<ClipId> {
         .ok_or_else(|| bad("masks", "select a video clip (or pass `clip`)"))
 }
 
-fn effect_index(effects: &[EffectInstance], v: Option<&Value>, sel: Option<MaskSel>, clip: ClipId) -> Option<usize> {
+pub(crate) fn effect_index(effects: &[EffectInstance], v: Option<&Value>, sel: Option<MaskSel>, clip: ClipId) -> Option<usize> {
     match v {
         Some(Value::Number(n)) => n.as_u64().map(|n| n as usize).filter(|i| *i < effects.len()),
         Some(Value::String(id)) => effects.iter().position(|e| &e.effect == id),
@@ -732,6 +732,14 @@ fn track(s: &mut Session, p: &Value) -> Result<Value> {
     }
     let st = s.jobs.iter().find(|j| j.id == id).map(crate::Job::to_json).unwrap_or(Value::Null);
     Ok(json!({"job": id, "frames": steps, "status": st}))
+}
+
+/// Register a job that writes Mask Path keyframes as it pushes them into `keys` (see [`poll`]):
+/// the AI subject masks (`roto.*`) reuse the tracker's delivery.
+#[cfg(feature = "subject-mask")]
+pub(crate) fn push_pending(s: &mut Session, job: u64, target: MaskSel, seq: filmcraft_project::ItemId, keys: Arc<Mutex<Vec<(Tick, MaskPath)>>>) {
+    let epoch = s.document_epoch;
+    s.mask_jobs.push(PendingTrack { job, target, seq, keys, applied: 0, epoch });
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {

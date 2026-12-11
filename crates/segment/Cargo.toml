@@ -1,0 +1,22 @@
+[package]
+name = "filmcraft-segment"
+description = "Subject segmentation for AI rotoscoping and background removal: MobileSAM on candle (feature `sam`), mask contours and prompts for frame-to-frame propagation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# MobileSAM (TinyViT image encoder + SAM prompt decoder) on the CPU via candle (pure Rust).
+sam = ["dep:candle-core", "dep:candle-nn", "dep:candle-transformers", "dep:image"]
+
+[dependencies]
+thiserror = { workspace = true }
+candle-core = { version = "0.11.1", default-features = false, optional = true }
+candle-nn = { version = "0.11.1", default-features = false, optional = true }
+candle-transformers = { version = "0.11.1", default-features = false, optional = true }
+image = { version = "0.25", default-features = false, optional = true }

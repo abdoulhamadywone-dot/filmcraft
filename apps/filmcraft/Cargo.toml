@@ -13,9 +13,11 @@ workspace = true
 [features]
 # Speech-to-text is on in release builds (G19): the model itself is not bundled, it is
 # downloaded once after the user confirms (size, source and licence shown).
-default = ["whisper"]
+default = ["whisper", "subject-mask"]
 # Speech-to-text (Text panel ▸ Transcribe) with Whisper on the CPU, and model downloads.
 whisper = ["filmcraft-engine/whisper", "filmcraft-engine/speech-download"]
+# AI subject masks and background removal (MobileSAM on the CPU, downloaded on first use).
+subject-mask = ["filmcraft-engine/subject-mask"]
 # Natural Text to Speech voices (Kokoro-82M on the CPU, downloaded on first use).
 neural-voices = ["filmcraft-engine/neural-voices"]
 

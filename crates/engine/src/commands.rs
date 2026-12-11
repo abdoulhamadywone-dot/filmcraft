@@ -4429,6 +4429,7 @@ fn build() -> Vec<CommandSpec> {
     v.extend(crate::recent_projects::commands());
     v.extend(crate::paste_media::commands());
     v.extend(crate::reels::commands());
+    v.extend(crate::roto::commands());
     v.extend(crate::script_commands::commands());
     // Edit ▸ Label ▸ <colour>, Paste Attributes, subclips, Video / Audio Options, Replace With Clip…
     // and their menu order
