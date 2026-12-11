@@ -10,13 +10,17 @@ use craft::theme::TypeRole;
 use craft::timeline::ClipInfo;
 use craft::timeline::ui::{ClipFace, eased_thumbnail_tiles};
 use craft::ui::primitives::{ContentPainterCx, HAlign, TextRun};
-use egui::{Color32, Rect, Shape, Stroke, pos2, vec2};
+use egui::{Color32, Rect, Shape, Stroke, StrokeKind, pos2, vec2};
 use filmcraft_engine::sequence_tools::{DuplicateFrames, duplicate_frames};
 use filmcraft_project::{ClipId, ItemId, TrackItem, TrackKind};
 use filmcraft_time::{Tick, TimeRange};
 
 use super::waveforms::{self, Lane, Repaint};
 use crate::FilmcraftApp;
+
+/// The white wash over a selected clip's body (out of 255): enough to light the clip up on any label colour, light
+/// enough that its thumbnails and waveform stay readable under it.
+const SELECTED_WASH: u8 = 110;
 
 /// The colours of the duplicate frame stripes, one per master clip with duplicate frames, in the order the clips appear
 /// in the sequence. They mark groups of data, as the label colours do, so they are an app palette and no theme role;
@@ -343,6 +347,11 @@ pub(super) fn paint(app: &FilmcraftApp, cx: &ContentPainterCx<'_>, face: &ClipFa
                 cx.data_shapes([Shape::rect_filled(er.intersect(visible), 0.0, Color32::from_black_alpha(110))]);
                 paint_hatch(&cx.painter, er);
             }
+        }
+        // A selected clip is lit white with a white frame, so the selection reads at a glance on every label colour.
+        if app.session.state.selection.contains(&id) {
+            let frame = Stroke::new(2.0 * tokens.stroke.heavy, Color32::WHITE);
+            cx.data_shapes([Shape::rect_filled(body, 0.0, Color32::from_white_alpha(SELECTED_WASH)), Shape::rect_stroke(body, 0.0, frame, StrokeKind::Inside)]);
         }
         // Show Duplicate Frame Markers: a stripe along the bottom under each repeated frame, in the colour of the
         // clip's master clip, kept inside the clip while a trim drag shortens it

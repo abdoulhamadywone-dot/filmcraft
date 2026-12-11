@@ -718,6 +718,44 @@ fn copy_for_ingest(s: &mut Session, item: ItemId, path: &str, dir: &Path) -> Res
     Ok(out_s)
 }
 
+/// The preset of the proxies [`auto_proxy`] makes: half size keeps a 4K picture sharp on the monitors.
+pub const AUTO_PROXY_PRESET: &str = "prores_proxy_half";
+/// The picture size above which a video counts as heavy: anything larger than HD (1920 × 1080, with room for 1088).
+const HEAVY_PIXELS: u64 = 1920 * 1088;
+
+/// Settings ▸ Media ▸ Make playback proxies for heavy media: of the freshly imported `items`, the videos larger
+/// than HD with no current proxy get one in the background, and proxies are turned on so playback reads them.
+/// Export always reads the originals, so the result keeps its full quality.
+pub fn auto_proxy(s: &mut Session, items: &[ItemId]) -> Result<Value> {
+    let ing = &s.project.settings.ingest;
+    let ingest_proxies = ing.enabled && matches!(ing.action, IngestAction::CreateProxies | IngestAction::CopyAndCreateProxies | IngestAction::Transcode);
+    if !s.prefs.media.auto_proxy_heavy_media || ingest_proxies {
+        return Ok(Value::Null);
+    }
+    let heavy: Vec<u64> = items
+        .iter()
+        .filter(|i| {
+            s.project.item(**i).and_then(|x| x.as_media()).is_some_and(|m| {
+                m.info.kind == MediaKind::Movie
+                    && (m.proxy.is_none() || m.proxy_is_stale())
+                    && m.info.video.as_ref().is_some_and(|v| u64::from(v.width) * u64::from(v.height) > HEAVY_PIXELS)
+            })
+        })
+        .map(|i| i.0)
+        .collect();
+    if heavy.is_empty() {
+        return Ok(Value::Null);
+    }
+    let job = create(s, &json!({"items": heavy, "preset": AUTO_PROXY_PRESET}))?;
+    if !s.prefs.media.enable_proxies {
+        let mut next = s.prefs.clone();
+        next.media.enable_proxies = true;
+        s.set_prefs(next).map_err(|e| EngineError::Other(format!("saving preferences: {e}")))?;
+    }
+    s.toast("Heavy media: making playback proxies in the background. Export keeps the full quality.");
+    Ok(json!({"items": heavy, "job": job}))
+}
+
 /// Ingest freshly imported items per the project's ingest settings.
 pub fn ingest(s: &mut Session, items: &[ItemId]) -> Result<Value> {
     let ing = s.project.settings.ingest.clone();

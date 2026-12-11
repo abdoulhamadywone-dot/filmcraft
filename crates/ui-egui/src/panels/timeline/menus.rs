@@ -244,6 +244,7 @@ pub(crate) const CLIP_MENU: &[&[(&str, &str)]] = &[
         ("Reveal Nested Sequence", "sequence.revealNested"),
         ("Multi-Camera", "clip.multicam"),
     ],
+    &[("Remove Background", "roto.removeBackground"), ("AI subject mask", "roto.subjectMask")],
     &[("Label", "edit.label")],
     &[("Add Marker", "markers.add")],
     &[("Speed/Duration…", "clip.speedDuration"), ("Scene Edit Detection…", "clip.sceneEditDetection")],
@@ -290,6 +291,15 @@ fn clip_nodes(app: &FilmcraftApp, clip: Option<ClipId>) -> Vec<Node> {
                                     None => CommandRef::new(cmd),
                                 };
                                 Item::new(command, label.to_string()).key(key)
+                            }
+                            // The AI masks work on the right-clicked clip; the model downloads on first use,
+                            // as the Effect Controls buttons say.
+                            "roto.removeBackground" | "roto.subjectMask" => {
+                                let mut params = json!({"download": true});
+                                if let Some(clip) = clip {
+                                    params["clip"] = json!(clip.0);
+                                }
+                                Item::new(CommandRef::with_params(cmd, params), I18N.t(lang(), label).to_string()).key(key)
                             }
                             _ => plain(cmd, label, key),
                         };

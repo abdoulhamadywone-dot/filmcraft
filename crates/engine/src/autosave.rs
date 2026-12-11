@@ -306,6 +306,9 @@ pub struct MediaPrefs {
     /// "Enable proxies": playback and monitors read attached proxies (the monitors' Toggle
     /// Proxies button). Export always uses full-resolution media.
     pub enable_proxies: bool,
+    /// "Make playback proxies for heavy media": importing a video larger than HD makes a half-size playback proxy
+    /// in the background and turns proxies on, so it plays smoothly; export still reads the original.
+    pub auto_proxy_heavy_media: bool,
     pub allow_duplicate_media: bool,
     pub create_folder_for_imported_projects: bool,
     pub auto_hide_dependent_clips: bool,
@@ -333,6 +336,7 @@ impl Default for MediaPrefs {
             enable_xmp_linking: false,
             include_captions_on_import: true,
             enable_proxies: false,
+            auto_proxy_heavy_media: true,
             allow_duplicate_media: false,
             create_folder_for_imported_projects: false,
             auto_hide_dependent_clips: false,
