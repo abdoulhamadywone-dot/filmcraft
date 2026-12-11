@@ -280,7 +280,7 @@ fn ds_prompt(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
                 tl!("An update is available").to_string(),
                 tlf!("Diagnostic Studio {new} is available. You have {old}.", new = version, old = ds.version()),
             );
-            let notes: String = release.notes.chars().take(1500).collect();
+            let notes: String = crate::ds_update::whats_new(&release.notes).chars().take(1500).collect();
             if !notes.trim().is_empty() {
                 prompt = prompt.paragraph(notes);
             }

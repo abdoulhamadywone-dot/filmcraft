@@ -197,6 +197,13 @@ fn latest(running: &str) -> Result<Option<(Release, String)>, String> {
     Ok(Some((release, version.to_string())))
 }
 
+/// What the prompt shows of a release's notes: the list under « Nouveautés » (what changed), else nothing — the rest
+/// of the notes is the download table, for the web page.
+pub fn whats_new(notes: &str) -> String {
+    let Some((_, after)) = notes.split_once("### Nouveautés") else { return String::new() };
+    after.lines().map(str::trim).skip_while(|l| l.is_empty()).take_while(|l| l.starts_with("- ")).collect::<Vec<_>>().join("\n")
+}
+
 /// The version of a Diagnostic Studio release tag (`ds-v0.21.1-ds.12`).
 pub fn release_version(tag: &str) -> Option<Version> {
     parse_version(tag.strip_prefix(TAG_PREFIX)?)
@@ -282,6 +289,13 @@ mod tests {
         // a local build reports the workspace version, which no release replaces by itself
         assert!(!is_newer(&newer, &parse_version("0.21.1").unwrap()));
         assert!(release_version("v0.21.1").is_none(), "FilmCraft's own tags are not Diagnostic Studio releases");
+    }
+
+    #[test]
+    fn the_prompt_shows_what_changed() {
+        let notes = "**Diagnostic Studio 1**\n\n### Nouveautés\n- DS: Animations panel\n- DS: update from inside the app\n\n| Système | Fichier |";
+        assert_eq!(whats_new(notes), "- DS: Animations panel\n- DS: update from inside the app");
+        assert_eq!(whats_new("| Système | Fichier |"), "");
     }
 
     #[test]
