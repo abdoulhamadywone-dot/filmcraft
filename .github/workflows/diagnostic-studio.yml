@@ -11,6 +11,10 @@ on:
         description: "Version (empty: the workspace version in Cargo.toml plus the run number)"
         type: string
         default: ""
+      windows_only:
+        description: "Windows only (skip the macOS and Linux installers)"
+        type: boolean
+        default: false
   push:
     # ds- keeps these tags apart from FilmCraft's own v<version> tags, which a fork carries too
     tags: ["ds-v*"]
@@ -48,6 +52,7 @@ jobs:
 
   linux:
     needs: version
+    if: ${{ !inputs.windows_only }}
     # Ubuntu 22.04: glibc 2.35, the floor the .deb declares
     runs-on: ubuntu-22.04
     steps:
@@ -88,6 +93,7 @@ jobs:
 
   macos:
     needs: version
+    if: ${{ !inputs.windows_only }}
     runs-on: macos-15
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
@@ -107,6 +113,11 @@ jobs:
 
   release:
     needs: [version, linux, windows, macos]
+    # Windows is required; macOS and Linux may be skipped with windows_only, but not failed
+    if: >-
+      ${{ !cancelled() && needs.windows.result == 'success'
+      && contains(fromJSON('["success","skipped"]'), needs.linux.result)
+      && contains(fromJSON('["success","skipped"]'), needs.macos.result) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -121,17 +132,23 @@ jobs:
         run: |
           ls -la dist
           (cd dist && sha256sum * > SHA256SUMS.txt)
+          ROWS="| Windows | \`DiagnosticStudio-$VERSION-windows-x64-setup.exe\` |"
+          if ls dist/*.dmg >/dev/null 2>&1; then
+            ROWS="$ROWS"$'\n'"| Mac (Apple et Intel) | \`DiagnosticStudio-$VERSION-macos-universal.dmg\` |"
+            MAC_NOTE="Mac : au premier lancement, clic droit sur l'app ▸ Ouvrir."
+          fi
+          if ls dist/*.deb >/dev/null 2>&1; then
+            ROWS="$ROWS"$'\n'"| Linux | \`diagnostic-studio_${VERSION}_amd64.deb\` ou \`.tar.gz\` |"
+          fi
           cat > notes.md <<NOTES
           **Diagnostic Studio $VERSION**, par Diagnostic Production. Conception : Abdoulhamady Wone.
 
           | Système | Fichier |
           |---|---|
-          | Windows | \`DiagnosticStudio-$VERSION-windows-x64-setup.exe\` |
-          | Mac (Apple et Intel) | \`DiagnosticStudio-$VERSION-macos-universal.dmg\` |
-          | Linux | \`diagnostic-studio_${VERSION}_amd64.deb\` ou \`.tar.gz\` |
+          $ROWS
 
           Windows : si SmartScreen s'affiche, cliquez « Informations complémentaires » puis « Exécuter quand même ».
-          Mac : au premier lancement, clic droit sur l'app ▸ Ouvrir.
+          ${MAC_NOTE:-}
 
           Basé sur FilmCraft (MIT OR Apache-2.0). S'installe à côté de FilmCraft sans le modifier.
           NOTES
