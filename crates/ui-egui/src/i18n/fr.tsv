@@ -3784,3 +3784,28 @@
 	AV1 2160p 4K Ultra HD	AV1 2160p 4K Ultra HD
 	AV1 1920×1080, VBR 1 pass, 14 Mbps target, AAC 320 kbps	AV1 1920×1080, VBR 1 passe, cible 14 Mbps, AAC 320 kbps
 	AV1 3840×2160, VBR 1 pass, 35 Mbps target, AAC 320 kbps	AV1 3840×2160, VBR 1 passe, cible 35 Mbps, AAC 320 kbps
+	Emphasis	Emphase
+	An update is available	Une mise à jour est disponible
+	Animation family	Famille d'animations
+	Animations	Animations
+	Diagnostic Studio Updates	Mises à jour de Diagnostic Studio
+	Diagnostic Studio {new} is available. You have {old}.	Diagnostic Studio {new} est disponible. Vous avez la version {old}.
+	Download the installer from the release page.	Téléchargez l'installateur depuis la page de la version.
+	Downloading Diagnostic Studio {version}… {percent}%	Téléchargement de Diagnostic Studio {version}… {percent} %
+	Hide	Masquer
+	Installing Diagnostic Studio {version}. The app closes now and opens again when the update is installed.	Installation de Diagnostic Studio {version}. Le logiciel se ferme maintenant et se rouvre une fois la mise à jour installée.
+	Later	Plus tard
+	Length (seconds)	Durée (secondes)
+	Open the release page	Ouvrir la page de la version
+	Save your project first: the update closes the app.	Enregistrez d'abord votre projet : la mise à jour ferme le logiciel.
+	Select clips in the timeline, then click an animation. Leave Length empty to use each animation's own.	Sélectionnez des clips dans la timeline, puis cliquez sur une animation. Laissez la durée vide pour garder celle de chaque animation.
+	Select clips in the timeline, then click an animation: it plays over the whole clip.	Sélectionnez des clips dans la timeline, puis cliquez sur une animation : elle se joue sur tout le clip.
+	Select the clip after a cut, then click a transition: the clip before it leaves as this one arrives.	Sélectionnez le clip après une coupe, puis cliquez sur une transition : le clip précédent sort pendant que celui-ci arrive.
+	The disk image is open: drag Diagnostic Studio into Applications, replace the old copy, then open it again.	L'image disque est ouverte : glissez Diagnostic Studio dans Applications, remplacez l'ancienne copie, puis rouvrez-le.
+	The package is open in your software installer: install it, then open Diagnostic Studio again.	Le paquet est ouvert dans votre installateur de logiciels : installez-le, puis rouvrez Diagnostic Studio.
+	The update could not be checked or installed.	La mise à jour n'a pas pu être vérifiée ou installée.
+	Update now	Mettre à jour maintenant
+	Update now downloads it, closes Diagnostic Studio, installs it over this copy and opens the new version. Nothing to uninstall.	« Mettre à jour maintenant » la télécharge, ferme Diagnostic Studio, l'installe par-dessus cette copie et ouvre la nouvelle version. Rien à désinstaller.
+	Update now downloads the installer and opens it.	« Mettre à jour maintenant » télécharge l'installateur et l'ouvre.
+	You have the newest version of Diagnostic Studio ({version}).	Vous avez la version la plus récente de Diagnostic Studio ({version}).
+	{name} applied to {count} clip(s)	{name} appliqué à {count} clip(s)

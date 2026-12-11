@@ -31,6 +31,9 @@ UninstallDisplayName=Diagnostic Studio
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
+; an update closes a running Diagnostic Studio before it replaces the program
+CloseApplications=force
+RestartApplications=no
 LicenseFile={#Root}\LICENSE-MIT
 
 [Languages]
@@ -55,3 +58,5 @@ Name: "{autodesktop}\Diagnostic Studio"; Filename: "{app}\Diagnostic Studio.exe"
 
 [Run]
 Filename: "{app}\Diagnostic Studio.exe"; Description: "{cm:LaunchProgram,Diagnostic Studio}"; Flags: nowait postinstall skipifsilent
+; an update from inside the app runs this installer silently: start the new version when it is done
+Filename: "{app}\Diagnostic Studio.exe"; Flags: nowait runasoriginaluser; Check: WizardSilent
