@@ -84,6 +84,39 @@ fn defaults() -> AppDefaults {
     }
 }
 
+/// How strongly the pointer lights what it is over in the dark looks, and a press: white over the surface, light enough
+/// for the text on it to stay readable.
+const HOVER_WHITE: u8 = 95;
+const PRESSED_WHITE: u8 = 125;
+
+/// Diagnostic Studio's dark looks: `theme` with what the pointer is over (tabs, rows, buttons, menu entries) lit in
+/// white, and the scroll bars' thumbs and control edges in white. A filled control keeps its resting fill, which the
+/// theme derives from the hover fill. `None` for a theme that is not a built-in.
+fn white_hover(theme: &ThemeId) -> Option<Arc<craft::theme::ThemeDef>> {
+    use craft::theme::{AppId, Appearance, ColorToken, Contrast, TextSize, builtins, resolve};
+    let mut def = builtins().iter().find(|def| &def.id == theme)?.clone();
+    let app = AppId::parse(APP_ID).ok()?;
+    let appearance = Appearance { mode: Mode::Dark, contrast: Contrast::Standard, size: Size::Compact, text_size: TextSize::default(), reduced_motion: false };
+    let resting = resolve(&def, appearance, Some(&app)).tokens.color.surface.control;
+    let white = Rgba::rgb(255, 255, 255);
+    let pins = [
+        (ColorToken::StateHover, white.with_alpha(HOVER_WHITE)),
+        (ColorToken::StatePressed, white.with_alpha(PRESSED_WHITE)),
+        (ColorToken::SurfaceControl, resting),
+        (ColorToken::LineControlEdge, white),
+    ];
+    for (token, colour) in pins {
+        def.pins.dark.refs.remove(&token);
+        def.pins.dark.colors.insert(token, colour);
+        // the app's own pins apply after the theme's: they must not put the old colours back
+        for overrides in def.apps.values_mut() {
+            overrides.pins.dark.refs.remove(&token);
+            overrides.pins.dark.colors.insert(token, colour);
+        }
+    }
+    Some(Arc::new(def))
+}
+
 /// The root environment for the suite store's accepted selection, the system's appearance and the
 /// saved highlight colour (`appearance.highlightColor`): the chosen fields over FilmCraft's
 /// defaults, the theme of the mode shown (a `System` mode with no answer from the OS shows light,
@@ -102,7 +135,13 @@ pub fn root_env(selection: &Accepted, system: &SystemState, highlight: &str) -> 
     };
     let slot = chosen.theme.slot(mode);
     let theme = if slot.is_app_default() { defaults.theme.slot(mode).clone() } else { slot.clone() };
-    let mut env = RootEnv::new().mode(chosen.mode).contrast(chosen.contrast).density(chosen.size).theme(theme).set(chosen.set).accent(accent(highlight));
+    let mut env = RootEnv::new().mode(chosen.mode).contrast(chosen.contrast).density(chosen.size).theme(theme.clone()).set(chosen.set);
+    if mode == Mode::Dark
+        && let Some(def) = white_hover(&theme)
+    {
+        env = env.library_theme(def);
+    }
+    let mut env = env.accent(accent(highlight));
     env.motion = chosen.motion;
     env.text_size = chosen.text_size;
     env.sizes = Arc::clone(&SIZES);
