@@ -1746,8 +1746,6 @@ mod raw_settings_tests;
 #[cfg(test)]
 mod reels_tests;
 #[cfg(test)]
-mod roto_tests;
-#[cfg(test)]
 mod relink_tests;
 #[cfg(test)]
 mod remix_tests;
@@ -1757,6 +1755,8 @@ mod ripple_delete_tests;
 mod ripple_head_tests;
 #[cfg(test)]
 mod roll_linked_tests;
+#[cfg(test)]
+mod roto_tests;
 #[cfg(test)]
 mod scopes_tests;
 #[cfg(test)]

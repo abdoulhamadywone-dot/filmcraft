@@ -318,15 +318,16 @@ mod job {
                 }
                 let f = src.video_frame(filmcraft_media::FrameRequest { time: t, scale }).map_err(|e| format!("can't decode the clip: {e}"))?;
                 let (fw, fh) = (f.width as usize, f.height as usize);
-                let points = match &prev {
-                    Some((poly, pw, ph)) => {
-                        let k = (fw as f32 / pw, fh as f32 / ph);
-                        let poly: Vec<[f32; 2]> = poly.iter().map(|q| [q[0] * k.0, q[1] * k.1]).collect();
-                        filmcraft_segment::prompts(&poly, fw as f32, fh as f32)
-                    }
+                // the previous outline in this frame's pixels: it prompts the model and picks among its proposals
+                let guide: Option<Vec<[f32; 2]>> = prev.as_ref().map(|(poly, pw, ph)| {
+                    let k = (fw as f32 / pw, fh as f32 / ph);
+                    poly.iter().map(|q| [q[0] * k.0, q[1] * k.1]).collect()
+                });
+                let points = match &guide {
+                    Some(g) => filmcraft_segment::prompts(g, fw as f32, fh as f32),
                     None => first.to_vec(),
                 };
-                let matte = seg.segment(&f.to_rgba8(), fw, fh, &points).map_err(|e| e.to_string())?;
+                let matte = seg.segment_like(&f.to_rgba8(), fw, fh, &points, guide.as_deref()).map_err(|e| e.to_string())?;
                 let outline = filmcraft_segment::contour(&matte, VERTICES);
                 let keep = match (&outline, &prev) {
                     (Some(o), Some((po, pw, ph))) => {

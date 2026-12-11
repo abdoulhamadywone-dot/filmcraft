@@ -38,7 +38,13 @@ impl filmcraft_media::MediaSource for Ball {
 fn session(frames: i64) -> (Session, ClipId) {
     use filmcraft_media::MediaSource;
     let rate = filmcraft_time::FrameRate::FPS_24;
-    let g = filmcraft_media::generators::GeneratorSource::new(filmcraft_media::Generator::ColorMatte { color: [0.5, 0.5, 0.5, 1.0] }, 320, 240, rate, rate.tick_of(frames));
+    let g = filmcraft_media::generators::GeneratorSource::new(
+        filmcraft_media::Generator::ColorMatte { color: [0.5, 0.5, 0.5, 1.0] },
+        320,
+        240,
+        rate,
+        rate.tick_of(frames),
+    );
     let info = g.info().clone();
     let mut p = filmcraft_project::Project::new("roto");
     let item = p.add_item(
@@ -60,7 +66,9 @@ fn session(frames: i64) -> (Session, ClipId) {
         None,
     );
     let seq = p.new_sequence("s", filmcraft_project::SequenceSettings { width: 320, height: 240, frame_rate: rate, ..Default::default() }, 1, 0, None);
-    let ti = p.make_track_item(item, filmcraft_project::TrackKind::Video, Tick::ZERO, filmcraft_time::TimeRange::new(Tick::ZERO, rate.tick_of(frames)), rate).unwrap();
+    let ti = p
+        .make_track_item(item, filmcraft_project::TrackKind::Video, Tick::ZERO, filmcraft_time::TimeRange::new(Tick::ZERO, rate.tick_of(frames)), rate)
+        .unwrap();
     let clip = ti.id;
     p.sequence_mut(seq).unwrap().video_tracks[0].items.push(ti);
     let mut s = Session { project: std::sync::Arc::new(p), ..Default::default() };
